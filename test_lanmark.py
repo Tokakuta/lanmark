@@ -1,7 +1,7 @@
 import argparse
 import unittest
 
-from netscan import diff, ipv4_network, parse_fping, parse_nmap, parse_report, report
+from lanmark import diff, ipv4_network, parse_fping, parse_nmap, parse_report, report
 
 NMAP_XML = """<?xml version="1.0"?>
 <nmaprun>
@@ -18,7 +18,7 @@ NMAP_XML = """<?xml version="1.0"?>
 </nmaprun>"""
 
 
-class TestNetscan(unittest.TestCase):
+class TestLanmark(unittest.TestCase):
     def test_parse_fping_sorts_ips_numerically(self):
         self.assertEqual(parse_fping("192.168.1.10\n192.168.1.2\n\n"), ["192.168.1.2", "192.168.1.10"])
 

@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12-21)
 
-- `--diff REPORT` compares the scan with a previous netscan report and lists new hosts, hosts gone, new open ports and closed ports.
+- `--diff REPORT` compares the scan with a previous lanmark report and lists new hosts, hosts gone, new open ports and closed ports.
 
 ## 0.1.0 (2026-12-21)
 

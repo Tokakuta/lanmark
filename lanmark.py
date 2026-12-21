@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""netscan: discover live hosts with fping, then scan them with nmap."""
+"""lanmark: discover live hosts with fping, then scan them with nmap."""
 import argparse
 import datetime
 import ipaddress
@@ -65,7 +65,7 @@ def parse_nmap(xml):
 
 
 def parse_report(text):
-    """Read back a netscan Markdown report: {ip: [(port, proto, service), ...]}."""
+    """Read back a lanmark Markdown report: {ip: [(port, proto, service), ...]}."""
     ports = {}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -82,14 +82,14 @@ def parse_report(text):
 
 
 def previous_report(path):
-    """argparse type: a netscan report to compare against."""
+    """argparse type: a lanmark report to compare against."""
     try:
         with open(path) as f:
             ports = parse_report(f.read())
     except OSError as e:
         raise argparse.ArgumentTypeError(f"cannot read {path}: {e.strerror}")
     if not ports:
-        raise argparse.ArgumentTypeError(f"{path} is not a netscan report")
+        raise argparse.ArgumentTypeError(f"{path} is not a lanmark report")
     return ports
 
 
@@ -137,11 +137,11 @@ def report(network, ports, previous=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="netscan", description=__doc__)
+    parser = argparse.ArgumentParser(prog="lanmark", description=__doc__)
     parser.add_argument("network", type=ipv4_network, help="network to scan, e.g. 192.168.1.0/24")
     parser.add_argument("-o", "--output", help="write the report to this file instead of the terminal")
     parser.add_argument("-d", "--diff", metavar="REPORT", type=previous_report,
-                        help="compare with a previous netscan report and list what changed")
+                        help="compare with a previous lanmark report and list what changed")
     args = parser.parse_args()
     hosts = discover(args.network)
     if not hosts:

@@ -20,4 +20,4 @@ You will get a first answer within 7 days. Once the issue is confirmed, a fix is
 
 ## Responsible use
 
-netscan is a network scanning tool. Only scan networks you own or are explicitly authorized to test.
+lanmark is a network scanning tool. Only scan networks you own or are explicitly authorized to test.
