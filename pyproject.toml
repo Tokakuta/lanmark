@@ -9,7 +9,7 @@ description = "Discover live hosts with fping, scan their ports with nmap, get a
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Tokakuta" }]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 
 [project.scripts]
 netscan = "netscan:cli"

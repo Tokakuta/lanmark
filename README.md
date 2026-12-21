@@ -1,7 +1,7 @@
 # netscan
 
 [![tests](https://github.com/tokakuta/netscan/actions/workflows/tests.yml/badge.svg)](https://github.com/tokakuta/netscan/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Discover live hosts on a local network with `fping`, scan their most common ports with `nmap`, and get a clean Markdown report.
@@ -16,7 +16,7 @@ No Python dependency: only the standard library.
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.11+
 - `fping` and `nmap`
 
 ```bash
