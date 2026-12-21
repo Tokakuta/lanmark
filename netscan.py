@@ -64,8 +64,61 @@ def parse_nmap(xml):
     return ports
 
 
-def report(network, ports):
-    """Build a Markdown report from the scan results."""
+def parse_report(text):
+    """Read back a netscan Markdown report: {ip: [(port, proto, service), ...]}."""
+    ports = {}
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 4:
+            continue
+        try:
+            ipaddress.ip_address(cells[0])
+        except ValueError:
+            continue  # header or separator row
+        host = ports.setdefault(cells[0], [])
+        if cells[1] != "-":
+            host.append((int(cells[1]), cells[2], cells[3]))
+    return ports
+
+
+def previous_report(path):
+    """argparse type: a netscan report to compare against."""
+    try:
+        with open(path) as f:
+            ports = parse_report(f.read())
+    except OSError as e:
+        raise argparse.ArgumentTypeError(f"cannot read {path}: {e.strerror}")
+    if not ports:
+        raise argparse.ArgumentTypeError(f"{path} is not a netscan report")
+    return ports
+
+
+def diff(old, new):
+    """Markdown lines describing what changed between two scans."""
+    def key(ip):
+        return ipaddress.ip_address(ip)
+
+    def fmt(p):
+        return f"{p[0]}/{p[1]} {p[2]}"
+
+    lines = []
+    for ip in sorted(new.keys() - old.keys(), key=key):
+        open_ports = ", ".join(fmt(p) for p in new[ip]) or "no open port"
+        lines.append(f"- **New host** {ip} ({open_ports})")
+    for ip in sorted(old.keys() - new.keys(), key=key):
+        lines.append(f"- Host gone: {ip}")
+    for ip in sorted(old.keys() & new.keys(), key=key):
+        before = {p[:2]: p for p in old[ip]}
+        after = {p[:2]: p for p in new[ip]}
+        for k in sorted(after.keys() - before.keys()):
+            lines.append(f"- **New open port** {ip} {fmt(after[k])}")
+        for k in sorted(before.keys() - after.keys()):
+            lines.append(f"- Port closed: {ip} {fmt(before[k])}")
+    return lines or ["- No change."]
+
+
+def report(network, ports, previous=None):
+    """Build a Markdown report from the scan results, with changes if a previous scan is given."""
     lines = [
         f"# Network scan: {network}",
         "",
@@ -78,6 +131,8 @@ def report(network, ports):
     for ip in sorted(ports, key=ipaddress.ip_address):
         for port, proto, service in ports[ip] or [("-", "-", "no open port")]:
             lines.append(f"| {ip} | {port} | {proto} | {service} |")
+    if previous is not None:
+        lines += ["", "## Changes since previous scan", "", *diff(previous, ports)]
     return "\n".join(lines) + "\n"
 
 
@@ -85,11 +140,13 @@ def main():
     parser = argparse.ArgumentParser(prog="netscan", description=__doc__)
     parser.add_argument("network", type=ipv4_network, help="network to scan, e.g. 192.168.1.0/24")
     parser.add_argument("-o", "--output", help="write the report to this file instead of the terminal")
+    parser.add_argument("-d", "--diff", metavar="REPORT", type=previous_report,
+                        help="compare with a previous netscan report and list what changed")
     args = parser.parse_args()
     hosts = discover(args.network)
     if not hosts:
         sys.exit("No live host found.")
-    markdown = report(args.network, scan(hosts))
+    markdown = report(args.network, scan(hosts), args.diff)
     if args.output:
         with open(args.output, "w") as f:
             f.write(markdown)
