@@ -6,15 +6,13 @@
   <a href="https://github.com/tokakuta/netscan/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/tokakuta/netscan/tests.yml?branch=main&label=tests&style=for-the-badge&color=00e5ff"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-00e5ff?style=for-the-badge&logo=python&logoColor=white">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-00e5ff?style=for-the-badge"></a>
-  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-ff2bd6?style=for-the-badge">
-  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-0b0f1a?style=for-the-badge&logo=linux&logoColor=white">
 </p>
 
 # netscan
 
 [Version française](README.fr.md)
 
-**netscan** maps a local network in one command. It finds the live hosts with `fping`, scans their most common ports with `nmap`, and writes the result as a clean Markdown report, ready to paste into notes, an issue or an audit.
+netscan finds the live hosts on an IPv4 network with `fping`, scans their 100 most common ports with `nmap`, and prints the result as a Markdown table. It is a single Python file with no dependencies outside the standard library.
 
 ```bash
 netscan 192.168.1.0/24 -o scan.md
@@ -24,36 +22,15 @@ netscan 192.168.1.0/24 -o scan.md
   <img src="assets/demo.svg" alt="Real netscan output on 127.0.0.0/29: six live hosts, two with an open port" width="900">
 </p>
 
-## Contents
-
-- [Features](#features)
-- [How it works](#how-it-works)
-- [Quick start](#quick-start)
-- [Usage](#usage)
-- [Limitations](#limitations)
-- [Development](#development)
-- [Repository layout](#repository-layout)
-- [Legal](#legal)
-- [License](#license)
-
-## Features
-
-| | |
-|---|---|
-| **Fast discovery** | `fping` pings the whole range in one pass and keeps only the hosts that answer. |
-| **Port scan** | `nmap -T4 -F` scans the 100 most common ports of each live host. |
-| **Markdown report** | One table: host, port, protocol, service. Printed or written to a file. |
-| **Safe input** | IPv4 only, `/16` max, host addresses like `192.168.1.42/24` are normalised. |
-| **Clear errors** | Missing tool? netscan tells you the exact install command. |
-| **Zero dependencies** | Python standard library only. Tested on Python 3.11 to 3.15. |
-
 ## How it works
 
 ![Pipeline: a network range goes into fping, live hosts go into nmap, open ports become a Markdown report](assets/pipeline.svg)
 
-1. **Discovery**: `fping -a -g` pings every address of the range.
-2. **Port scan**: `nmap -T4 -F -oX -` scans the live hosts; its XML output is parsed with `xml.etree`.
-3. **Report**: hosts are sorted numerically and rendered as a Markdown table. Hosts with no open port are listed too.
+1. `fping -a -g` pings every address in the range and keeps the ones that answer.
+2. `nmap -T4 -F -oX -` scans those hosts. netscan reads its XML output with `xml.etree`.
+3. The hosts are sorted by address and written as a Markdown table. Hosts with no open port get a row too, so you can see they answered.
+
+If `fping` or `nmap` is missing, netscan stops and prints the `apt install` command for it.
 
 ## Quick start
 
@@ -76,17 +53,40 @@ netscan 192.168.1.0/24
 ## Usage
 
 ```text
-usage: netscan [-h] [-o OUTPUT] network
+usage: netscan [-h] [-o OUTPUT] [-d REPORT] network
 ```
 
 | Command | Result |
 |---|---|
 | `netscan 192.168.1.0/24` | Prints the report in the terminal |
 | `netscan 192.168.1.0/24 -o scan.md` | Writes the report to `scan.md` |
+| `netscan 192.168.1.0/24 --diff scan.md` | Adds the changes since `scan.md` to the report |
 | `netscan 192.168.1.42/24` | Host address accepted: scans `192.168.1.0/24` |
 | `sudo "$(command -v netscan)" 192.168.1.0/24` | Root: nmap uses a faster, more reliable SYN scan (sudo does not see `~/.local/bin`) |
 
 Not sure of your range? `ip -4 addr` shows it (e.g. `inet 192.168.1.42/24`).
+
+## Comparing two scans
+
+`--diff` reads a previous report and appends what changed:
+
+```markdown
+## Changes since previous scan
+
+- **New host** 192.168.1.57 (22/tcp ssh)
+- Host gone: 192.168.1.12
+- **New open port** 192.168.1.1 443/tcp https
+- Port closed: 192.168.1.1 80/tcp http
+```
+
+Use the same file for `--diff` and `-o`: the previous report is read before the scan, then replaced. Run it every night with cron to spot unknown devices:
+
+```cron
+0 3 * * * $HOME/.local/bin/netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
+```
+
+> [!NOTE]
+> The first run needs a starting point: run `netscan 192.168.1.0/24 -o ~/scan.md` once.
 
 ## Limitations
 
@@ -100,23 +100,7 @@ Not sure of your range? `ip -4 addr` shows it (e.g. `inet 192.168.1.42/24`).
 python3 -m unittest -v
 ```
 
-Tests cover the fping and nmap parsers, the report and the input validation. They run on every push and pull request through [GitHub Actions](.github/workflows/tests.yml), and [Dependabot](.github/dependabot.yml) keeps the actions up to date.
-
-## Repository layout
-
-```text
-netscan/
-├── netscan.py           # the whole tool: discovery, scan, report, CLI
-├── test_netscan.py      # unit tests
-├── pyproject.toml       # packaging: installs the `netscan` command
-├── assets/              # banner, pipeline diagram, output capture, social preview
-├── .github/
-│   ├── workflows/tests.yml
-│   └── dependabot.yml
-├── README.md, README.fr.md
-├── SECURITY.md          # how to report a vulnerability
-└── LICENSE              # MIT
-```
+The tests cover the fping and nmap parsers, the report, `--diff` and the input checks. [GitHub Actions](.github/workflows/tests.yml) runs them on Python 3.11 to 3.15 for every pull request.
 
 ## Legal
 
