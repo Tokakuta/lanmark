@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="netscan banner: map your local network in one command" width="900">
+  <img src="assets/banner.jpg" alt="netscan banner: map your local network in one command" width="900">
 </p>
 
 <p align="center">

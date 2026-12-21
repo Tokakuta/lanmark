@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Bannière de netscan : cartographier son réseau local en une commande" width="900">
+  <img src="assets/banner.jpg" alt="Bannière de netscan : cartographier son réseau local en une commande" width="900">
 </p>
 
 <p align="center">
