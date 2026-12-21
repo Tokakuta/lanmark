@@ -38,15 +38,15 @@ Si `fping` ou `nmap` manque, netscan s'arrête et affiche la commande `apt insta
 ## Démarrage rapide
 
 ```bash
-# 1. Outils externes (Debian / Ubuntu / Raspberry Pi OS)
+- 1. Outils externes (Debian / Ubuntu / Raspberry Pi OS)
 sudo apt install fping nmap
 
-# 2. netscan
+- 2. netscan
 git clone https://github.com/tokakuta/netscan.git
 cd netscan
 pipx install .        # ou : pip install .
 
-# 3. Scan
+- 3. Scan
 netscan 192.168.1.0/24
 ```
 
@@ -109,6 +109,17 @@ Les tests couvrent les parseurs de fping et de nmap, le rapport, `--diff` et la 
 
 > [!CAUTION]
 > Ne scanne que tes propres réseaux, ou avec une autorisation écrite. Un scan non autorisé peut être un délit : article 323-1 du Code pénal en France, Computer Misuse Act au Royaume-Uni, CFAA aux États-Unis.
+
+## Pourquoi j’ai écrit netscan
+
+1. Apprendre
+    - J'ai écrit netscan pour comprendre comment fonctionnent la découverte de machines et le scan de ports. nmap et ndiff font déjà tout ça ; en refaire une petite version m'a appris comment fping et nmap rendent leurs résultats, et comment piloter des outils système depuis Python en lisant leur sortie XML.
+
+2. Obsidian
+    - Je prends mes notes dans Obsidian et je voulais y ranger mes scans réseau. La sortie de nmap est peu lisible dans une note : netscan écrit un tableau Markdown que je dépose directement dans mon coffre et que je peux comparer d'une fois sur l'autre.
+  
+3. Surveiller mon réseau
+    - Je lance netscan chaque nuit avec cron sur mon réseau domestique. Avec --diff, le rapport commence par ce qui a changé depuis la veille : un nouvel appareil ou un port nouvellement ouvert saute aux yeux sans relire tout le tableau.
 
 ## Licence
 
