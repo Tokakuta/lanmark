@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """netscan: discover live hosts with fping, then scan them with nmap."""
 import argparse
+import datetime
 import ipaddress
 import subprocess
 import sys
@@ -40,15 +41,38 @@ def parse_nmap(xml):
     return ports
 
 
+def report(network, ports):
+    """Build a Markdown report from the scan results."""
+    lines = [
+        f"# Network scan: {network}",
+        "",
+        f"- Date: {datetime.datetime.now():%Y-%m-%d %H:%M}",
+        f"- Live hosts: {len(ports)}",
+        "",
+        "| Host | Port | Protocol | Service |",
+        "|---|---|---|---|",
+    ]
+    for ip in sorted(ports, key=ipaddress.ip_address):
+        for port, proto, service in ports[ip] or [("-", "-", "no open port")]:
+            lines.append(f"| {ip} | {port} | {proto} | {service} |")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("network", type=ipaddress.ip_network, help="network to scan, e.g. 192.168.1.0/24")
+    parser.add_argument("-o", "--output", help="write the report to this file instead of the terminal")
     args = parser.parse_args()
     hosts = discover(args.network)
     if not hosts:
         sys.exit("No live host found.")
-    for ip, ports in scan(hosts).items():
-        print(ip, ports)
+    markdown = report(args.network, scan(hosts))
+    if args.output:
+        with open(args.output, "w") as f:
+            f.write(markdown)
+        print(f"Report written to {args.output}")
+    else:
+        print(markdown, end="")
 
 
 if __name__ == "__main__":
