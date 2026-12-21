@@ -33,6 +33,7 @@ netscan 192.168.1.0/24 -o scan.md
 - [Fonctionnement](#fonctionnement)
 - [Démarrage rapide](#démarrage-rapide)
 - [Utilisation](#utilisation)
+- [Surveiller son réseau](#surveiller-son-réseau)
 - [Limites](#limites)
 - [Développement](#développement)
 - [Organisation du dépôt](#organisation-du-dépôt)
@@ -47,6 +48,7 @@ netscan 192.168.1.0/24 -o scan.md
 | **Scan de ports** | `nmap -T4 -F` scanne les 100 ports les plus courants de chaque machine allumée. |
 | **Rapport Markdown** | Un tableau : machine, port, protocole, service. Affiché ou écrit dans un fichier. |
 | **Saisie contrôlée** | IPv4 seulement, `/16` maximum, une adresse comme `192.168.1.42/24` est convertie en réseau. |
+| **Détection des changements** | `--diff` compare avec un rapport précédent : nouvelles machines, machines disparues, ports ouverts et fermés. |
 | **Erreurs claires** | Un outil manque ? netscan donne la commande exacte pour l'installer. |
 | **Zéro dépendance** | Bibliothèque standard de Python uniquement. Testé de Python 3.11 à 3.15. |
 
@@ -79,17 +81,40 @@ netscan 192.168.1.0/24
 ## Utilisation
 
 ```text
-usage: netscan [-h] [-o OUTPUT] network
+usage: netscan [-h] [-o OUTPUT] [-d REPORT] network
 ```
 
 | Commande | Résultat |
 |---|---|
 | `netscan 192.168.1.0/24` | Affiche le rapport dans le terminal |
 | `netscan 192.168.1.0/24 -o scan.md` | Écrit le rapport dans `scan.md` |
+| `netscan 192.168.1.0/24 --diff scan.md` | Ajoute au rapport les changements depuis `scan.md` |
 | `netscan 192.168.1.42/24` | Adresse de machine acceptée : scanne `192.168.1.0/24` |
 | `sudo "$(command -v netscan)" 192.168.1.0/24` | En root, nmap fait un scan SYN plus rapide et plus fiable (sudo ne voit pas `~/.local/bin`) |
 
 Tu ne connais pas ta plage ? `ip -4 addr` l'affiche (par exemple `inet 192.168.1.42/24`).
+
+## Surveiller son réseau
+
+`--diff` lit un rapport précédent et ajoute ce qui a changé (le rapport reste en anglais) :
+
+```markdown
+## Changes since previous scan
+
+- **New host** 192.168.1.57 (22/tcp ssh)
+- Host gone: 192.168.1.12
+- **New open port** 192.168.1.1 443/tcp https
+- Port closed: 192.168.1.1 80/tcp http
+```
+
+Tu peux utiliser le même fichier pour `--diff` et `-o` : l'ancien rapport est lu avant le scan, puis remplacé. Lance-le chaque nuit avec cron pour repérer les appareils inconnus :
+
+```cron
+0 3 * * * netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
+```
+
+> [!NOTE]
+> Le premier lancement a besoin d'un point de départ : lance une fois `netscan 192.168.1.0/24 -o ~/scan.md`.
 
 ## Limites
 

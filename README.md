@@ -30,6 +30,7 @@ netscan 192.168.1.0/24 -o scan.md
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
 - [Usage](#usage)
+- [Watch your network](#watch-your-network)
 - [Limitations](#limitations)
 - [Development](#development)
 - [Repository layout](#repository-layout)
@@ -44,6 +45,7 @@ netscan 192.168.1.0/24 -o scan.md
 | **Port scan** | `nmap -T4 -F` scans the 100 most common ports of each live host. |
 | **Markdown report** | One table: host, port, protocol, service. Printed or written to a file. |
 | **Safe input** | IPv4 only, `/16` max, host addresses like `192.168.1.42/24` are normalised. |
+| **Change detection** | `--diff` compares with a previous report: new hosts, hosts gone, new and closed ports. |
 | **Clear errors** | Missing tool? netscan tells you the exact install command. |
 | **Zero dependencies** | Python standard library only. Tested on Python 3.11 to 3.15. |
 
@@ -76,17 +78,40 @@ netscan 192.168.1.0/24
 ## Usage
 
 ```text
-usage: netscan [-h] [-o OUTPUT] network
+usage: netscan [-h] [-o OUTPUT] [-d REPORT] network
 ```
 
 | Command | Result |
 |---|---|
 | `netscan 192.168.1.0/24` | Prints the report in the terminal |
 | `netscan 192.168.1.0/24 -o scan.md` | Writes the report to `scan.md` |
+| `netscan 192.168.1.0/24 --diff scan.md` | Adds the changes since `scan.md` to the report |
 | `netscan 192.168.1.42/24` | Host address accepted: scans `192.168.1.0/24` |
 | `sudo "$(command -v netscan)" 192.168.1.0/24` | Root: nmap uses a faster, more reliable SYN scan (sudo does not see `~/.local/bin`) |
 
 Not sure of your range? `ip -4 addr` shows it (e.g. `inet 192.168.1.42/24`).
+
+## Watch your network
+
+`--diff` reads a previous report and appends what changed:
+
+```markdown
+## Changes since previous scan
+
+- **New host** 192.168.1.57 (22/tcp ssh)
+- Host gone: 192.168.1.12
+- **New open port** 192.168.1.1 443/tcp https
+- Port closed: 192.168.1.1 80/tcp http
+```
+
+Use the same file for `--diff` and `-o`: the previous report is read before the scan, then replaced. Run it every night with cron to spot unknown devices:
+
+```cron
+0 3 * * * netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
+```
+
+> [!NOTE]
+> The first run needs a starting point: run `netscan 192.168.1.0/24 -o ~/scan.md` once.
 
 ## Limitations
 
