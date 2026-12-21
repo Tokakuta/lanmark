@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="402" viewBox="0 0 980 402" role="img" aria-labelledby="t d">
-<title id="t">netscan output</title>
-<desc id="d">Real terminal output of netscan on the loopback network 127.0.0.0/29: six live hosts, two with an open port.</desc>
+<title id="t">lanmark output</title>
+<desc id="d">Real terminal output of lanmark on the loopback network 127.0.0.0/29: six live hosts, two with an open port.</desc>
 <rect width="980" height="402" rx="8" fill="#0F1724"/>
 <rect x="0.5" y="0.5" width="979" height="401" rx="8" fill="none" stroke="#26354F"/>
 <line x1="0" y1="40" x2="980" y2="40" stroke="#26354F"/>
 <circle cx="24" cy="20" r="6" fill="#E54AB8"/><circle cx="44" cy="20" r="6" fill="#8A9AB2"/><circle cx="64" cy="20" r="6" fill="#3CCFE0"/>
-<text x="490" y="25" text-anchor="middle" font-family="Bahnschrift, 'Liberation Sans', Arial, sans-serif" font-size="13" fill="#8A9AB2">netscan 127.0.0.0/29</text>
+<text x="490" y="25" text-anchor="middle" font-family="Bahnschrift, 'Liberation Sans', Arial, sans-serif" font-size="13" fill="#8A9AB2">lanmark 127.0.0.0/29</text>
 <g font-family="ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="15" xml:space="preserve">
-<text x="28" y="70" fill="#3CCFE0">$ netscan 127.0.0.0/29</text>
+<text x="28" y="70" fill="#3CCFE0">$ lanmark 127.0.0.0/29</text>
 <text x="28" y="92" fill="#D5DEEA" font-weight="700"># Network scan: 127.0.0.0/29</text>
 <text x="28" y="114" fill="#8A9AB2"></text>
 <text x="28" y="136" fill="#8A9AB2">- Date: 2026-12-21 18:05</text>

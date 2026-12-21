@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="200" viewBox="0 0 980 200" role="img" aria-labelledby="t d">
-<title id="t">How netscan works</title>
-<desc id="d">Three steps from left to right: a network range goes into fping, which finds live hosts; nmap scans their 100 most common ports; netscan writes a Markdown report.</desc>
+<title id="t">How lanmark works</title>
+<desc id="d">Three steps from left to right: a network range goes into fping, which finds live hosts; nmap scans their 100 most common ports; lanmark writes a Markdown report.</desc>
 <defs>
   <marker id="cy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3CCFE0"/></marker>
 </defs>
