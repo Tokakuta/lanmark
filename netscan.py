@@ -7,11 +7,34 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+MAX_ADDRESSES = 65536  # a /16: bigger networks take hours to scan, usually a typo
+
+
+def ipv4_network(value):
+    """argparse type: an IPv4 network small enough to scan, e.g. 192.168.1.0/24."""
+    try:
+        network = ipaddress.ip_network(value, strict=False)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid network: {value!r} (expected e.g. 192.168.1.0/24)")
+    if network.version != 4:
+        raise argparse.ArgumentTypeError("only IPv4 networks are supported")
+    if network.num_addresses > MAX_ADDRESSES:
+        raise argparse.ArgumentTypeError(f"{network} is too large (max /16)")
+    return network
+
+
+def run(cmd):
+    """Run an external tool, with a clear message if it is not installed."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit(f"{cmd[0]} is not installed. On Debian/Ubuntu: sudo apt install {cmd[0]}")
+
 
 def discover(network):
     """Return the live hosts of a network, using fping."""
     # fping exits 1 when some hosts are unreachable: that is normal, not an error.
-    result = subprocess.run(["fping", "-a", "-q", "-g", str(network)], capture_output=True, text=True)
+    result = run(["fping", "-a", "-q", "-g", str(network)])
     if result.returncode > 1:
         sys.exit(f"fping failed: {result.stderr.strip()}")
     return parse_fping(result.stdout)
@@ -23,7 +46,7 @@ def parse_fping(output):
 
 def scan(hosts):
     """Scan the 100 most common ports of each host; return {ip: [(port, proto, service), ...]}."""
-    result = subprocess.run(["nmap", "-T4", "-F", "-oX", "-", *hosts], capture_output=True, text=True)
+    result = run(["nmap", "-T4", "-F", "-oX", "-", *hosts])
     if result.returncode != 0:
         sys.exit(f"nmap failed: {result.stderr.strip()}")
     return parse_nmap(result.stdout)
@@ -60,7 +83,7 @@ def report(network, ports):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("network", type=ipaddress.ip_network, help="network to scan, e.g. 192.168.1.0/24")
+    parser.add_argument("network", type=ipv4_network, help="network to scan, e.g. 192.168.1.0/24")
     parser.add_argument("-o", "--output", help="write the report to this file instead of the terminal")
     args = parser.parse_args()
     hosts = discover(args.network)
@@ -76,4 +99,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nScan interrupted.")
