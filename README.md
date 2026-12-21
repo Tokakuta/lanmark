@@ -36,17 +36,14 @@ If `fping` or `nmap` is missing, netscan stops and prints the `apt install` comm
 
 ```bash
 - 1. External tools (Debian / Ubuntu / Raspberry Pi OS)
-
 sudo apt install fping nmap
 
 - 2. netscan
-
 git clone https://github.com/tokakuta/netscan.git
 cd netscan
 pipx install .        # or: pip install .
 
 - 3. Scan
-
 netscan 192.168.1.0/24
 ```
 
@@ -109,6 +106,17 @@ The tests cover the fping and nmap parsers, the report, `--diff` and the input c
 
 > [!CAUTION]
 > Only scan networks you own, or with written permission. Unauthorised scanning can be a crime: the Computer Misuse Act in the UK, the CFAA in the US, article 323-1 of the Code pénal in France.
+
+## Why I Wrote Netscan 
+
+1. Learn
+   - I wrote netscan to understand how host discovery and port scanning work. nmap and ndiff already do all of this; building a small version myself taught me how fping and nmap report their results, and how to drive system tools from Python and parse their XML output.
+
+2. Obsidian
+    - I keep my notes in Obsidian, and I wanted my network scans there too. nmap's output is hard to read in a note, so netscan writes a Markdown table I can drop straight into my vault and compare over time.
+
+3. Monitoring My Network
+    -  I run netscan every night with cron on my home network. With --diff, the report starts with what changed since the previous night, so a new device or a newly opened port shows up without reading the whole table.
 
 ## License
 
