@@ -110,7 +110,7 @@ Tu ne connais pas ta plage ? `ip -4 addr` l'affiche (par exemple `inet 192.168.1
 Tu peux utiliser le même fichier pour `--diff` et `-o` : l'ancien rapport est lu avant le scan, puis remplacé. Lance-le chaque nuit avec cron pour repérer les appareils inconnus :
 
 ```cron
-0 3 * * * netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
+0 3 * * * $HOME/.local/bin/netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
 ```
 
 > [!NOTE]

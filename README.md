@@ -107,7 +107,7 @@ Not sure of your range? `ip -4 addr` shows it (e.g. `inet 192.168.1.42/24`).
 Use the same file for `--diff` and `-o`: the previous report is read before the scan, then replaced. Run it every night with cron to spot unknown devices:
 
 ```cron
-0 3 * * * netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
+0 3 * * * $HOME/.local/bin/netscan 192.168.1.0/24 --diff ~/scan.md -o ~/scan.md
 ```
 
 > [!NOTE]
