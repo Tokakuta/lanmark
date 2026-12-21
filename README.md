@@ -109,7 +109,7 @@ netscan/
 ├── netscan.py           # the whole tool: discovery, scan, report, CLI
 ├── test_netscan.py      # unit tests
 ├── pyproject.toml       # packaging: installs the `netscan` command
-├── assets/              # banner, pipeline diagram, output capture (SVG)
+├── assets/              # banner, pipeline diagram, output capture, social preview
 ├── .github/
 │   ├── workflows/tests.yml
 │   └── dependabot.yml

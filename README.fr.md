@@ -112,7 +112,7 @@ netscan/
 ├── netscan.py           # tout l'outil : découverte, scan, rapport, CLI
 ├── test_netscan.py      # tests unitaires
 ├── pyproject.toml       # packaging : installe la commande `netscan`
-├── assets/              # bannière, schéma, capture de sortie (SVG)
+├── assets/              # bannière, schéma, capture de sortie, aperçu social
 ├── .github/
 │   ├── workflows/tests.yml
 │   └── dependabot.yml
