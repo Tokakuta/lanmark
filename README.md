@@ -35,15 +35,18 @@ If `fping` or `nmap` is missing, netscan stops and prints the `apt install` comm
 ## Quick start
 
 ```bash
-# 1. External tools (Debian / Ubuntu / Raspberry Pi OS)
+- 1. External tools (Debian / Ubuntu / Raspberry Pi OS)
+
 sudo apt install fping nmap
 
-# 2. netscan
+- 2. netscan
+
 git clone https://github.com/tokakuta/netscan.git
 cd netscan
 pipx install .        # or: pip install .
 
-# 3. Scan
+- 3. Scan
+
 netscan 192.168.1.0/24
 ```
 
