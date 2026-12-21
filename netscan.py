@@ -82,7 +82,7 @@ def report(network, ports):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="netscan", description=__doc__)
     parser.add_argument("network", type=ipv4_network, help="network to scan, e.g. 192.168.1.0/24")
     parser.add_argument("-o", "--output", help="write the report to this file instead of the terminal")
     args = parser.parse_args()
@@ -98,8 +98,12 @@ def main():
         print(markdown, end="")
 
 
-if __name__ == "__main__":
+def cli():
     try:
         main()
     except KeyboardInterrupt:
         sys.exit("\nScan interrupted.")
+
+
+if __name__ == "__main__":
+    cli()
