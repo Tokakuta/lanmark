@@ -5,7 +5,7 @@
 <rect x="0.5" y="0.5" width="979" height="401" rx="8" fill="none" stroke="#26354F"/>
 <line x1="0" y1="40" x2="980" y2="40" stroke="#26354F"/>
 <circle cx="24" cy="20" r="6" fill="#E54AB8"/><circle cx="44" cy="20" r="6" fill="#8A9AB2"/><circle cx="64" cy="20" r="6" fill="#3CCFE0"/>
-<text x="490" y="25" text-anchor="middle" font-family="Bahnschrift, 'Liberation Sans', Arial, sans-serif" font-size="13" fill="#8A9AB2">netscan — real output</text>
+<text x="490" y="25" text-anchor="middle" font-family="Bahnschrift, 'Liberation Sans', Arial, sans-serif" font-size="13" fill="#8A9AB2">netscan 127.0.0.0/29</text>
 <g font-family="ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="15" xml:space="preserve">
 <text x="28" y="70" fill="#3CCFE0">$ netscan 127.0.0.0/29</text>
 <text x="28" y="92" fill="#D5DEEA" font-weight="700"># Network scan: 127.0.0.0/29</text>

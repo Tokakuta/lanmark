@@ -6,15 +6,13 @@
   <a href="https://github.com/tokakuta/netscan/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/tokakuta/netscan/tests.yml?branch=main&label=tests&style=for-the-badge&color=00e5ff"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-00e5ff?style=for-the-badge&logo=python&logoColor=white">
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-00e5ff?style=for-the-badge"></a>
-  <img alt="Zéro dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-0-ff2bd6?style=for-the-badge">
-  <img alt="Plateforme : Linux" src="https://img.shields.io/badge/plateforme-Linux-0b0f1a?style=for-the-badge&logo=linux&logoColor=white">
 </p>
 
 # netscan
 
 [English version](README.md)
 
-**netscan** cartographie un réseau local en une commande. Il trouve les machines allumées avec `fping`, scanne leurs ports les plus courants avec `nmap` et écrit le résultat dans un rapport Markdown propre, prêt à coller dans des notes, une issue ou un audit.
+netscan trouve les machines allumées d'un réseau IPv4 avec `fping`, scanne leurs 100 ports les plus courants avec `nmap` et affiche le résultat sous forme de tableau Markdown. C'est un seul fichier Python, sans dépendance hors de la bibliothèque standard.
 
 ```bash
 netscan 192.168.1.0/24 -o scan.md
@@ -27,38 +25,15 @@ netscan 192.168.1.0/24 -o scan.md
 > [!NOTE]
 > Le programme et son rapport sont en anglais. Cette page les décrit en français.
 
-## Sommaire
-
-- [Fonctionnalités](#fonctionnalités)
-- [Fonctionnement](#fonctionnement)
-- [Démarrage rapide](#démarrage-rapide)
-- [Utilisation](#utilisation)
-- [Surveiller son réseau](#surveiller-son-réseau)
-- [Limites](#limites)
-- [Développement](#développement)
-- [Organisation du dépôt](#organisation-du-dépôt)
-- [Cadre légal](#cadre-légal)
-- [Licence](#licence)
-
-## Fonctionnalités
-
-| | |
-|---|---|
-| **Découverte rapide** | `fping` pingue toute la plage en un passage et ne garde que les machines qui répondent. |
-| **Scan de ports** | `nmap -T4 -F` scanne les 100 ports les plus courants de chaque machine allumée. |
-| **Rapport Markdown** | Un tableau : machine, port, protocole, service. Affiché ou écrit dans un fichier. |
-| **Saisie contrôlée** | IPv4 seulement, `/16` maximum, une adresse comme `192.168.1.42/24` est convertie en réseau. |
-| **Détection des changements** | `--diff` compare avec un rapport précédent : nouvelles machines, machines disparues, ports ouverts et fermés. |
-| **Erreurs claires** | Un outil manque ? netscan donne la commande exacte pour l'installer. |
-| **Zéro dépendance** | Bibliothèque standard de Python uniquement. Testé de Python 3.11 à 3.15. |
-
 ## Fonctionnement
 
 ![Pipeline : une plage réseau passe dans fping, les machines allumées passent dans nmap, les ports ouverts deviennent un rapport Markdown](assets/pipeline.svg)
 
-1. **Découverte** : `fping -a -g` pingue chaque adresse de la plage.
-2. **Scan de ports** : `nmap -T4 -F -oX -` scanne les machines allumées ; sa sortie XML est lue avec `xml.etree`.
-3. **Rapport** : les machines sont triées par adresse et présentées dans un tableau Markdown. Celles sans port ouvert y figurent aussi.
+1. `fping -a -g` pingue chaque adresse de la plage et garde celles qui répondent.
+2. `nmap -T4 -F -oX -` scanne ces machines. netscan lit sa sortie XML avec `xml.etree`.
+3. Les machines sont triées par adresse et écrites dans un tableau Markdown. Celles sans port ouvert ont aussi leur ligne, pour montrer qu'elles ont répondu.
+
+Si `fping` ou `nmap` manque, netscan s'arrête et affiche la commande `apt install` correspondante.
 
 ## Démarrage rapide
 
@@ -94,7 +69,7 @@ usage: netscan [-h] [-o OUTPUT] [-d REPORT] network
 
 Tu ne connais pas ta plage ? `ip -4 addr` l'affiche (par exemple `inet 192.168.1.42/24`).
 
-## Surveiller son réseau
+## Comparer deux scans
 
 `--diff` lit un rapport précédent et ajoute ce qui a changé (le rapport reste en anglais) :
 
@@ -128,23 +103,7 @@ Tu peux utiliser le même fichier pour `--diff` et `-o` : l'ancien rapport est l
 python3 -m unittest -v
 ```
 
-Les tests couvrent les parseurs de fping et de nmap, le rapport et la validation de la saisie. Ils tournent à chaque push et pull request via [GitHub Actions](.github/workflows/tests.yml), et [Dependabot](.github/dependabot.yml) garde les actions à jour.
-
-## Organisation du dépôt
-
-```text
-netscan/
-├── netscan.py           # tout l'outil : découverte, scan, rapport, CLI
-├── test_netscan.py      # tests unitaires
-├── pyproject.toml       # packaging : installe la commande `netscan`
-├── assets/              # bannière, schéma, capture de sortie, aperçu social
-├── .github/
-│   ├── workflows/tests.yml
-│   └── dependabot.yml
-├── README.md, README.fr.md
-├── SECURITY.md          # signaler une faille
-└── LICENSE              # MIT
-```
+Les tests couvrent les parseurs de fping et de nmap, le rapport, `--diff` et la vérification de la saisie. [GitHub Actions](.github/workflows/tests.yml) les lance sur Python 3.11 à 3.15 pour chaque pull request.
 
 ## Cadre légal
 
