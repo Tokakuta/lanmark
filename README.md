@@ -1,5 +1,9 @@
 # netscan
 
+[![tests](https://github.com/tokakuta/netscan/actions/workflows/tests.yml/badge.svg)](https://github.com/tokakuta/netscan/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Discover live hosts on a local network with `fping`, scan their most common ports with `nmap`, and get a clean Markdown report.
 
 ## How it works
@@ -19,12 +23,28 @@ No Python dependency: only the standard library.
 sudo apt install fping nmap
 ```
 
+## Installation
+
+```bash
+git clone https://github.com/tokakuta/netscan.git
+cd netscan
+pipx install .        # or: pip install .
+```
+
+You can also run the script directly, without installing: `python3 netscan.py ...`
+
 ## Usage
 
 ```bash
-python3 netscan.py 192.168.1.0/24              # print the report
-python3 netscan.py 192.168.1.0/24 -o scan.md   # write it to a file
+netscan 192.168.1.0/24              # print the report
+netscan 192.168.1.0/24 -o scan.md   # write it to a file
+netscan 192.168.1.42/24             # host addresses are accepted: scans 192.168.1.0/24
 ```
+
+## Limitations
+
+- IPv4 only, up to a /16 network (65,536 addresses).
+- Scans the 100 most common ports (`nmap -F`). Run with `sudo` for a more reliable SYN scan.
 
 Example output:
 
